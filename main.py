@@ -1,3 +1,4 @@
+import json
 import requests
 
 FHIR_BASE = "https://hapi.fhir.org/baseR4"
@@ -91,3 +92,22 @@ for name, pid in patient_ids.items():
         date = res.get("effectiveDateTime", "")
         oid = res.get("id")
         print(f"  {date} | {code} = {value} {unit} (ID: {oid})")
+all_results = []
+
+for name, pid in patient_ids.items():
+    patient_info = {"name": name, "id": pid, "records": {}}
+    
+    # Fetch data and store it in the dictionary
+    patient_info["records"]["details"] = fetch_resources(pid, "Patient")
+    patient_info["records"]["allergies"] = fetch_resources(pid, "AllergyIntolerance")
+    patient_info["records"]["conditions"] = fetch_resources(pid, "Condition")
+    patient_info["records"]["medications"] = fetch_resources(pid, "MedicationRequest")
+    patient_info["records"]["observations"] = fetch_resources(pid, "Observation")
+    
+    all_results.append(patient_info)
+
+# Save the data to a file inside the container
+with open('patient_data.json', 'w') as f:
+    json.dump(all_results, f, indent=4)
+
+print("Data successfully saved to patient_data.json inside the container!")
